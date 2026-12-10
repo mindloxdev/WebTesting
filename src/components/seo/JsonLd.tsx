@@ -112,3 +112,75 @@ export const articleLd = ({
   publisher: { "@id": ORGANIZATION_ID },
   mainEntityOfPage: { "@type": "WebPage", "@id": url },
 });
+
+/**
+ * One open position.
+ *
+ * `description` has to be the posting a visitor actually reads, not a summary
+ * of it — Google's JobPosting guidelines want the full description, and markup
+ * that is richer than the page is the thing that gets listings dropped. The
+ * careers page renders every panel in the server HTML, so the two match.
+ *
+ * Remote roles declare `jobLocationType` plus `applicantLocationRequirements`
+ * rather than a street address, which is what tells Google the work is not
+ * done in Irving. Hybrid roles declare both: a real address and no TELECOMMUTE
+ * flag, because the seat exists.
+ *
+ * No `baseSalary` is emitted. A fabricated range is worse than an absent one.
+ */
+export const jobPostingLd = ({
+  title,
+  description,
+  datePosted,
+  validThrough,
+  employmentType,
+  remote,
+  openings,
+  department,
+  url,
+  identifier,
+}: {
+  title: string;
+  description: string;
+  datePosted: string;
+  validThrough: string;
+  employmentType: string;
+  remote: boolean;
+  openings: number;
+  department: string;
+  url: string;
+  identifier: string;
+}) => ({
+  "@context": "https://schema.org",
+  "@type": "JobPosting",
+  title,
+  description,
+  datePosted,
+  validThrough,
+  // Schema.org expects the enumerated form: FULL_TIME, PART_TIME, CONTRACTOR.
+  employmentType: employmentType.toUpperCase().replace("-", "_").replace("CONTRACT", "CONTRACTOR"),
+  hiringOrganization: { "@id": ORGANIZATION_ID },
+  identifier: { "@type": "PropertyValue", name: BRAND.name, value: identifier },
+  totalJobOpenings: openings,
+  occupationalCategory: department,
+  directApply: true,
+  url,
+  ...(remote
+    ? {
+        jobLocationType: "TELECOMMUTE",
+        applicantLocationRequirements: { "@type": "Country", name: "USA" },
+      }
+    : {
+        jobLocation: {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: CONTACT.street,
+            addressLocality: CONTACT.locality,
+            addressRegion: CONTACT.region,
+            postalCode: CONTACT.postalCode,
+            addressCountry: "US",
+          },
+        },
+      }),
+});
