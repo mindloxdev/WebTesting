@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { DETECTIONS, type Detection } from "@/data/dashboard";
 import { LIFECYCLE } from "@/data/lifecycle";
 import { SERVICES, SERVICE_CATEGORIES, type Service } from "@/data/services";
-import { CTA, SPECIALTY_COUNT } from "@/data/site";
+import { CTA, SITE_URL, SPECIALTY_COUNT } from "@/data/site";
 import { FEATURED_SPECIALTIES, SPECIALTIES } from "@/data/specialties";
 import { cn, pad2 } from "@/lib/utils";
 import { Frame } from "@/components/layout/Frame";
@@ -19,9 +19,10 @@ import { ClaimJourney } from "@/components/visuals/ClaimJourney";
 import { Handoff } from "@/components/visuals/Handoff";
 import { RevenueEngine } from "@/components/visuals/RevenueEngine";
 import { StatusTimeline } from "@/components/visuals/StatusTimeline";
+import { getPost } from "@/data/blog";
 import { getServiceContent } from "./service-content";
 
-const SITE = "https://mindlox.ai";
+const SITE = SITE_URL;
 
 const FEED_FILTER: Record<string, Detection["type"][]> = {
   "denial-management": ["denial-risk", "appeal", "high-risk", "coding"],
@@ -100,6 +101,19 @@ export function ServicePage({ service }: { service: Service }) {
     ) : (
       <OutcomesCard service={service} stages={c.stages} />
     );
+
+  /**
+   * Related reading: the reference pages named in the content file, then the
+   * blog posts it names. Post titles and summaries are read from the posts
+   * themselves, so retitling one never leaves a stale label here.
+   */
+  const reading = [
+    ...(c.relatedReading ?? []),
+    ...(c.relatedPosts ?? []).flatMap((slug) => {
+      const post = getPost(slug);
+      return post ? [{ label: post.title, href: `/blog/${post.slug}`, detail: post.excerpt }] : [];
+    }),
+  ];
 
   const lowerName = service.name;
   /** Signature sections alternate with the claim-journey block when both are present. */
@@ -291,6 +305,29 @@ export function ServicePage({ service }: { service: Service }) {
           ))}
         </RevealGroup>
       </Section>
+
+      {reading.length > 0 && (
+        <Section id="related-reading">
+          <SectionHeading eyebrow="Related reading" title="Go deeper." size="md" />
+          <RevealGroup className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3" staggerChildren={0.06}>
+            {reading.map((r) => (
+              <RevealItem key={r.href}>
+                <Link
+                  href={r.href}
+                  className="group/read flex h-full flex-col rounded-2xl border border-line bg-bg-2/50 p-6 transition-colors hover:border-line-strong"
+                >
+                  <h3 className="font-display text-lg font-semibold leading-snug text-fg">{r.label}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-fg-2">{r.detail}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+                    Read it
+                    <ArrowRight className="size-4 transition-transform group-hover/read:translate-x-0.5" aria-hidden />
+                  </span>
+                </Link>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </Section>
+      )}
 
       <Section id="faq" tone="muted">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">

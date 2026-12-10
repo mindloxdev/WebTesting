@@ -1,7 +1,21 @@
 import type { SocialIconKey } from "@/components/ui/SocialIcons";
+import { DENIAL_CODES_HREF, DENIAL_CODES_LABEL } from "@/data/denial-codes-flag";
+import { SPECIALTIES } from "@/data/specialties";
 
-/** Specialty count used in marketing copy site-wide. */
-export const SPECIALTY_COUNT = "30+";
+/**
+ * The site's one address. No www: www.mindlox.ai redirects to the apex in
+ * Vercel, so every canonical, OG URL, sitemap URL and JSON-LD URL has to be
+ * built from this.
+ */
+export const SITE_URL = "https://mindlox.ai";
+
+/**
+ * Specialty count used in marketing copy site-wide, counted from the data
+ * rather than written down. The copy said "30+" while the directory held
+ * fewer, which is a claim the site cannot support — and it would have gone
+ * stale again the next time a specialty was added or removed.
+ */
+export const SPECIALTY_COUNT = String(SPECIALTIES.length);
 
 export const BRAND = {
   name: "Mindlox AI",
@@ -85,7 +99,7 @@ export const NAV: NavItem[] = [
             { label: "Radiology", href: "/specialties/radiology" },
             { label: "Oncology", href: "/specialties/oncology" },
             { label: "Physical Therapy", href: "/specialties/physical-therapy" },
-            { label: "View all 30+ specialties →", href: "/specialties" },
+            { label: `View all ${SPECIALTY_COUNT} specialties →`, href: "/specialties" },
           ],
         },
       ],
@@ -104,7 +118,7 @@ export const NAV: NavItem[] = [
           links: [
             { label: "Blog", href: "/blog", description: "Practical articles on clean claims, denials, A/R, and the front end." },
             { label: "Revenue Leakage Calculator", href: "/revenue-leakage-calculator", description: "Estimate what denials and aging A/R cost you." },
-            { label: "Denial Reason Explorer", href: "/denial-reason-explorer", description: "The codes you actually see, and what stops each one." },
+            { label: DENIAL_CODES_LABEL, href: DENIAL_CODES_HREF, description: "The codes you actually see, and what stops each one." },
             { label: "Where Revenue Leaks", href: "/where-revenue-leaks", description: "Seven ways revenue leaves a practice, and what recovers it." },
             { label: "FAQ", href: "/resources#faq", description: "Straight answers on onboarding, pricing, and security." },
           ],
@@ -167,7 +181,7 @@ export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
       { label: "Resources", href: "/resources" },
       { label: "Blog", href: "/blog" },
       { label: "Revenue Leakage Calculator", href: "/revenue-leakage-calculator" },
-      { label: "Denial Reason Explorer", href: "/denial-reason-explorer" },
+      { label: DENIAL_CODES_LABEL, href: DENIAL_CODES_HREF },
       { label: "Where Revenue Leaks", href: "/where-revenue-leaks" },
       { label: "About", href: "/about" },
       { label: "Careers", href: "/careers" },
@@ -190,6 +204,8 @@ export const TRUST_PILLARS = [
 export const CONTACT = {
   phone: "817-256-4378",
   phoneHref: "tel:+18172564378",
+  /** Dialable form with the country code, for schema.org `telephone`. */
+  telephone: "+1-817-256-4378",
   email: "info@mindlox.ai",
   emailHref: "mailto:info@mindlox.ai",
   street: "Ranch Valley",

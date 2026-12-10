@@ -1,18 +1,21 @@
-import type { Metadata } from "next";
 import { Frame } from "@/components/layout/Frame";
 import { PageHero, TrustStrip, FinalCTA } from "@/components/sections";
-import { CAREER_ROLES, CareersApply, APPLY_HREF } from "@/components/sections/CareersApply";
+import { CAREER_ROLES } from "@/components/sections/CareersApply";
+import { CareersDisclaimer } from "@/components/sections/CareersDisclaimer";
+import { JobBoard } from "@/components/sections/JobOpenings";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
-import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
-import { JsonLd, ORGANIZATION_LD, breadcrumbLd } from "@/components/seo/JsonLd";
+import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { JsonLd, breadcrumbLd, jobPostingLd } from "@/components/seo/JsonLd";
+import { pageMetadata, withSuffix } from "@/lib/seo";
+import { SITE_URL } from "@/data/site";
+import { OPEN_JOBS, ONSITE_COUNT, REMOTE_COUNT, TOTAL_OPENINGS, WORKPLACE_LABEL, validThrough } from "@/data/jobs";
 
-export const metadata: Metadata = {
-  title: "Careers",
-  description:
-    "Join Mindlox AI: certified coders, billers, A/R and denial specialists, credentialing specialists, account managers, and engineers who believe revenue should be visible.",
-  alternates: { canonical: "/careers" },
-};
+export const metadata = pageMetadata({
+  title: withSuffix(`${OPEN_JOBS.length} Open Medical Billing & RCM Jobs — Remote and Irving, TX`),
+  description: `${OPEN_JOBS.length} open roles at Mindlox AI: A/R specialists, certified coders, billers, denial and appeals specialists, virtual assistants, case managers, credentialing and engineering. ${REMOTE_COUNT} remote across the US and ${ONSITE_COUNT} at our Irving, Texas office.`,
+  path: "/careers",
+});
 
 const WHY = [
   { title: "Fix the cycle, not just work it", detail: "Every denial you resolve feeds a prevention loop. The job is to make the same problem not happen next week." },
@@ -23,22 +26,65 @@ const WHY = [
   { title: "Room to grow", detail: "Coders become auditors, billers become A/R leads, specialists become account managers. We promote from the work." },
 ];
 
+/**
+ * One JobPosting object per open role.
+ *
+ * The description is the posting as rendered — summary, responsibilities,
+ * requirements, hours, location — because Google's guidelines ask for the
+ * full description, and markup richer than the page is what gets a listing
+ * dropped. Every panel on this page is in the server HTML, so the two match.
+ */
+const postings = OPEN_JOBS.map((job) =>
+  jobPostingLd({
+    title: job.title,
+    description: [
+      job.summary,
+      "",
+      "What you will do:",
+      ...job.responsibilities.map((r) => `- ${r}`),
+      "",
+      "What we are looking for:",
+      ...job.requirements.map((r) => `- ${r}`),
+      ...(job.preferred ? ["", "Nice to have:", ...job.preferred.map((p) => `- ${p}`)] : []),
+      "",
+      `Location: ${WORKPLACE_LABEL[job.workplace]}`,
+      `Hours: ${job.shift}`,
+      `Team: ${job.department}`,
+    ].join("\n"),
+    datePosted: job.posted,
+    validThrough: validThrough(job.posted),
+    employmentType: job.employmentType,
+    remote: job.workplace === "remote",
+    openings: job.openings,
+    department: job.department,
+    url: `${SITE_URL}/careers#${job.slug}`,
+    identifier: job.slug,
+  }),
+);
+
 export default function CareersPage() {
   return (
-    <Frame theme="theme-ultimate" ctaLabel="Apply by email" ctaHref={APPLY_HREF}>
-      <JsonLd data={[ORGANIZATION_LD, breadcrumbLd([{ name: "Home", url: "https://mindlox.ai/" }, { name: "Careers", url: "https://mindlox.ai/careers" }])]} />
+    <Frame theme="theme-ultimate" ctaLabel="Apply now" ctaHref="/careers#apply">
+      <JsonLd
+        data={[
+          breadcrumbLd([{ name: "Home", url: SITE_URL }, { name: "Careers", url: `${SITE_URL}/careers` }]),
+          ...postings,
+        ]}
+      />
 
       <PageHero
         crumbs={[{ label: "Careers" }]}
-        eyebrow="Careers"
+        eyebrow={`Careers · ${TOTAL_OPENINGS} openings`}
         title="Work on the revenue cycle the way it should work."
         highlight="the way it should work."
-        description="Coders, billers, A/R and denial specialists, credentialing specialists, account managers, and engineers who think revenue should be visible, preventable, and fair to the people who earned it."
-        primary={{ label: "Apply by email", href: APPLY_HREF, hoverLabel: "Open Your Email App" }}
-        secondary={{ label: "See the roles", href: "#roles" }}
+        description={`${OPEN_JOBS.length} roles are open right now — coders, billers, A/R and denial specialists, virtual assistants, case managers, credentialing specialists, account managers, and engineers. ${REMOTE_COUNT} are remote anywhere in the US; ${ONSITE_COUNT} are based at our Irving, Texas office.`}
+        primary={{ label: "See open roles", href: "#openings", hoverLabel: `${OPEN_JOBS.length} Roles Open` }}
+        secondary={{ label: "Apply now", href: "#apply" }}
       />
 
       <TrustStrip />
+
+      <JobBoard />
 
       <Section id="why" tone="muted">
         <SectionHeading eyebrow="Why Mindlox AI" title="Six reasons people stay." highlight="people stay." />
@@ -61,7 +107,7 @@ export default function CareersPage() {
             eyebrow="Roles we hire for"
             size="md"
             title="Seven kinds of work. One accountable team."
-            description="These are the roles that make up every Mindlox AI team. If your experience fits one of them, we want to hear from you even when nothing is posted."
+            description="These are the role families that make up every Mindlox AI team, posted or not. If your experience fits one of them and nothing above matches, send a general application — we keep it on file for the next opening."
           />
           <RevealGroup className="grid gap-3" staggerChildren={0.05}>
             {CAREER_ROLES.map((r) => (
@@ -74,19 +120,7 @@ export default function CareersPage() {
         </div>
       </Section>
 
-      <Section id="apply" tone="muted">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:items-start">
-          <SectionHeading
-            eyebrow="Apply"
-            size="md"
-            title="Three steps, no applicant tracking maze."
-            description="We keep hiring as human as the work. You will hear back from a person, not an auto-reply."
-          />
-          <Reveal delay={0.1}>
-            <CareersApply />
-          </Reveal>
-        </div>
-      </Section>
+      <CareersDisclaimer />
 
       <FinalCTA
         title="Not looking for a job? Let's talk about your revenue instead."
