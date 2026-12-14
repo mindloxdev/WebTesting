@@ -286,7 +286,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
     ctaHighlight: "a thing of the past.",
     stages: [3],
     visual: "card",
-    relatedPosts: ["prior-authorization-denials"],
+    relatedPosts: ["prior-authorization-denials", "co-97-denial-prevention-at-scheduling"],
   },
   "payment-posting": {
     h1: "Every remittance posted, reconciled, and checked against contract.",

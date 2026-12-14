@@ -29,6 +29,14 @@ export const AUTHORS: Author[] = [
     bio: "The billing specialists, coders, and A/R analysts who work claims at Mindlox AI every day. Articles under this byline are written and reviewed collectively by the team that does the work.",
     staff: true,
   },
+  {
+    id: "sandy-kaur",
+    name: "Sandy Kaur",
+    role: "Founder, Pro Health Care Advisors",
+    bio: "Sandy Kaur is the founder of Pro Health Care Advisors, a medical billing and credentialing company in Cumming, Georgia, serving practices across the United States. She writes about denial prevention, prior authorization, and the operational habits that decide whether practices get paid for the care they deliver.",
+    url: "https://prohealthcareadvisors.com",
+    staff: false,
+  },
   /* ----------------------------------------------------------------
    * Guest contributor template — copy, fill in, and delete this note.
    *
