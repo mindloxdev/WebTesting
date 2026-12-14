@@ -105,7 +105,10 @@ export default async function BlogPostPage({ params }: Props) {
         </header>
 
         <div className="container-x pb-20 lg:pb-32">
-          <Reveal delay={0.1} className="max-w-3xl">
+          {/* A full article is taller than the viewport, so the default 0.25
+              intersection threshold can never be reached and the body would
+              never fade in. Reveal it the moment it first touches the screen. */}
+          <Reveal delay={0.1} className="max-w-3xl" amount="some">
             <Prose blocks={post.body} />
           </Reveal>
 
